@@ -280,9 +280,9 @@
                         <div class="panel-body">
                             <div class="row-input">
                                 <label for="quantity">プリント枚数</label>
-                                <input type="number" id="quantity" min="1" max="300" value="50">
+                                <input type="number" id="quantity" min="1" max="300">
                                 <label for="discount" style="min-width: 100px;">値引き金額</label>
-                                <input type="number" id="discount" min="0" value="25000">
+                                <input type="number" id="discount" min="0">
                                 <button onclick="calculate()">計算</button>
                             </div>
                             <table class="table">
@@ -415,8 +415,14 @@
                 return;
             }
 
-            // お客様提示額（上代）= 3,000円 × 枚数 + 30,000円
-            amountBeforeDiscount = (3000 * qty) + 30000;
+            // お客様提示額（上代）の計算
+            if (qty <= 20) {
+                amountBeforeDiscount = 90000;
+            } else if (qty <= 50) {
+                amountBeforeDiscount = 180000;
+            } else {
+                amountBeforeDiscount = (3000 * qty) + 30000;
+            }
             
             // コスト計算（内部参考値）
             if (qty <= 20) {
