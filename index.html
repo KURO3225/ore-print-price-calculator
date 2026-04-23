@@ -1,0 +1,478 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鉱石プリント価格早見表</title>
+    <style>
+        body {
+            margin: 0;
+            background: #ececec;
+            font-family: "Yu Gothic", "Hiragino Kaku Gothic Pro", Meiryo, sans-serif;
+            color: #222;
+        }
+        .wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #d4d4d4;
+            border-radius: 10px;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .header {
+            background: #f1f1f1;
+            padding: 18px 24px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-align: center;
+        }
+        .content {
+            padding: 20px 24px 24px;
+        }
+        .top-grid {
+            display: grid;
+            grid-template-columns: 1fr 3fr 1fr;
+            gap: 20px;
+        }
+        .breakdown-table {
+            display: flex;
+            flex-direction: column;
+        }
+        .breakdown-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .breakdown-table th,
+        .breakdown-table td {
+            border: 1px solid #d8d8d8;
+            padding: 16px 12px;
+            text-align: center;
+            font-weight: 700;
+        }
+        .breakdown-table th {
+            background: #f0f0f0;
+            font-size: 0.95rem;
+        }
+        .breakdown-table td {
+            background: #fff;
+            font-size: 1.4rem;
+        }
+        .price-table {
+            font-size: 0.92rem;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table th,
+        .table td {
+            border: 1px solid #c7c7c7;
+            padding: 12px 14px;
+            vertical-align: middle;
+        }
+        .table th {
+            background: #f5f5f5;
+            font-weight: 700;
+            text-align: left;
+        }
+        .table td {
+            background: #fff;
+        }
+        .table .highlight {
+            background: #fff4f1;
+            font-weight: 700;
+        }
+        .table .input-cell {
+            background: #ffe8e0;
+            text-align: center;
+            color: #c0392b;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+        .table .value-right {
+            text-align: right;
+        }
+        .table .value-large {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .panel {
+            border: 1px solid #d8d8d8;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .panel-header {
+            background: #f8f8f8;
+            padding: 16px 18px;
+            font-weight: 700;
+            border-bottom: 1px solid #d8d8d8;
+        }
+        .panel-body {
+            padding: 18px;
+        }
+        .row-input {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .row-input label {
+            font-weight: 700;
+            min-width: 140px;
+        }
+        .row-input input {
+            width: 140px;
+            padding: 10px 12px;
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .row-input button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #2c3e50;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .bottom-card {
+            border: 1px solid #d8d8d8;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .bottom-card h2 {
+            margin: 0;
+            padding: 16px 18px;
+            font-size: 1rem;
+            background: #fafafa;
+            border-bottom: 1px solid #d8d8d8;
+        }
+        .bottom-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .bottom-card th,
+        .bottom-card td {
+            border: 1px solid #d8d8d8;
+            padding: 12px 14px;
+        }
+        .bottom-card th {
+            background: #f7f7f7;
+            font-weight: 700;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .emphasis {
+            color: #c0392b;
+        }
+
+        /* Mobile responsive styles */
+        @media (max-width: 768px) {
+            .wrapper {
+                padding: 12px;
+            }
+            .header {
+                padding: 12px 16px;
+                font-size: 1.1rem;
+            }
+            .content {
+                padding: 16px;
+            }
+            .top-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .breakdown-table {
+                order: -1; /* Move to top on mobile */
+            }
+            .price-table {
+                font-size: 0.85rem;
+            }
+            .table th,
+            .table td {
+                padding: 8px 10px;
+                font-size: 0.9rem;
+            }
+            .table .input-cell {
+                font-size: 1.5rem;
+            }
+            .row-input {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .row-input label {
+                min-width: auto;
+                margin-bottom: 4px;
+            }
+            .row-input input {
+                width: 100%;
+            }
+            .row-input button {
+                width: 100%;
+                padding: 12px;
+            }
+            .bottom-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .breakdown-table th,
+            .breakdown-table td {
+                padding: 12px 8px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="card">
+            <div class="header">鉱石プリント価格早見表</div>
+            <div class="content">
+                <div class="top-grid">
+                    <div class="panel price-table">
+                        <div class="panel-header">価格表</div>
+                        <div class="panel-body">
+                            <table class="table">
+                                <tr>
+                                    <th>プリント枚数</th>
+                                    <th>デザイン型代</th>
+                                    <th>受注単価</th>
+                                </tr>
+                                <tr>
+                                    <td>1～20枚まで</td>
+                                    <td class="text-right">15,000</td>
+                                    <td class="text-right">40,000</td>
+                                </tr>
+                                <tr>
+                                    <td>21～50枚まで</td>
+                                    <td class="text-right">12,000</td>
+                                    <td class="text-right">75,000</td>
+                                </tr>
+                                <tr>
+                                    <td>51枚以上</td>
+                                    <td class="text-right">12,000</td>
+                                    <td class="text-right">1,200円 × 受注枚数</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="highlight">301枚以上は要見積もり</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header">入力・計算結果</div>
+                        <div class="panel-body">
+                            <div class="row-input">
+                                <label for="quantity">プリント枚数</label>
+                                <input type="number" id="quantity" min="1" max="300" value="50">
+                                <label for="discount" style="min-width: 100px;">値引き金額</label>
+                                <input type="number" id="discount" min="0" value="25000">
+                                <button onclick="calculate()">計算</button>
+                            </div>
+                            <table class="table">
+                                <tr>
+                                    <th>プリント枚数</th>
+                                    <td class="input-cell" id="quantity-display">-</td>
+                                </tr>
+                                <tr>
+                                    <th>お客様提示額（上代価格）</th>
+                                    <td class="text-right emphasis" id="b15">-</td>
+                                </tr>
+                                <tr>
+                                    <th>値引き金額</th>
+                                    <td class="text-right emphasis" id="discount-display">-</td>
+                                </tr>
+                                <tr>
+                                    <th>値引き後価格</th>
+                                    <td class="text-right emphasis" id="discounted-display">-</td>
+                                </tr>
+                                <tr>
+                                    <th>印刷費用</th>
+                                    <td class="text-right" id="b13">-</td>
+                                </tr>
+                                <tr>
+                                    <th>型代</th>
+                                    <td class="text-right" id="b14">-</td>
+                                </tr>
+                                <tr style="background: #fff9f6; border-top: 2px solid #c0392b;">
+                                    <th>一枚あたり単価</th>
+                                    <td class="text-right emphasis" style="font-size: 1.3rem;" id="unit-price">-</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="panel breakdown-table">
+                        <table>
+                            <tr>
+                                <th>印刷上代</th>
+                                <th>型代上代</th>
+                            </tr>
+                            <tr>
+                                <td id="breakdown-print">3,000</td>
+                                <td id="breakdown-mold">30,000</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="bottom-card">
+                <h2>1デザイン1色1カ所支払い原価</h2>
+                <table>
+                    <tr>
+                        <th>項目</th>
+                        <th>金額</th>
+                    </tr>
+                    <tr>
+                        <td>印刷費用</td>
+                        <td class="text-right" id="cost-print">-</td>
+                    </tr>
+                    <tr>
+                        <td>型代</td>
+                        <td class="text-right" id="cost-mold">-</td>
+                    </tr>
+                    <tr>
+                        <td>合計支払額</td>
+                        <td class="text-right emphasis" id="cost-total">-</td>
+                    </tr>
+                    <tr>
+                        <td>▲原材料費（型代なし）</td>
+                        <td class="text-right" id="cost-material">-</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="bottom-card">
+                <h2>売上・利益</h2>
+                <table>
+                    <tr>
+                        <th>項目</th>
+                        <th>値</th>
+                    </tr>
+                    <tr>
+                        <td>型代入り売上額</td>
+                        <td class="text-right emphasis" id="sell-with-mold">-</td>
+                    </tr>
+                    <tr>
+                        <td>粗利額</td>
+                        <td class="text-right" id="gross-profit">-</td>
+                    </tr>
+                    <tr>
+                        <td>利益率</td>
+                        <td class="text-right" id="profit-rate">-</td>
+                    </tr>
+                    <tr>
+                        <td>原価率</td>
+                        <td class="text-right" id="cost-rate">-</td>
+                    </tr>
+                    <tr>
+                        <td>型代無し売上額</td>
+                        <td class="text-right" id="sell-without-mold">-</td>
+                    </tr>
+                    <tr>
+                        <td>粗利額（型代なし）</td>
+                        <td class="text-right" id="gross-profit-no-mold">-</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatMoney(value) {
+            return value.toLocaleString() + '円';
+        }
+
+        function calculate() {
+            const qty = parseInt(document.getElementById('quantity').value);
+            const discount = parseInt(document.getElementById('discount').value) || 0;
+            let costPrint = null;
+            let costMold = null;
+            let costTotal = null;
+            let amountBeforeDiscount = null;
+            let amountAfterDiscount = null;
+
+            if (isNaN(qty) || qty === '') {
+                const emptyFields = ['quantity-display', 'b13', 'b14', 'b15', 'discount-display', 'discounted-display', 'cost-print', 'cost-mold', 'cost-total', 'cost-material', 'sell-with-mold', 'gross-profit', 'profit-rate', 'cost-rate', 'sell-without-mold', 'gross-profit-no-mold', 'total-price', 'total-qty', 'unit-price'];
+                emptyFields.forEach(id => document.getElementById(id).textContent = '-');
+                return;
+            }
+
+            // お客様提示額（上代）= 3,000円 × 枚数 + 30,000円
+            amountBeforeDiscount = (3000 * qty) + 30000;
+            
+            // コスト計算（内部参考値）
+            if (qty <= 20) {
+                costPrint = 40000;
+                costMold = 15000;
+            } else if (qty <= 50) {
+                costPrint = 75000;
+                costMold = 12000;
+            } else if (qty <= 300) {
+                costPrint = qty * 1200;
+                costMold = 12000;
+            } else if (qty <= 10000) {
+                costPrint = '要見積もり';
+                costMold = '要見積もり';
+            }
+
+            if (typeof costPrint === 'number' && typeof costMold === 'number') {
+                costTotal = costPrint + costMold;
+            }
+
+            amountAfterDiscount = Math.max(amountBeforeDiscount - discount, 0);
+
+            document.getElementById('quantity-display').textContent = qty;
+            document.getElementById('b13').textContent = typeof costPrint === 'number' ? formatMoney(costPrint) : costPrint;
+            document.getElementById('b14').textContent = typeof costMold === 'number' ? formatMoney(costMold) : costMold;
+            document.getElementById('b15').textContent = formatMoney(amountBeforeDiscount);
+            document.getElementById('discount-display').textContent = discount ? formatMoney(discount) : '0円';
+            document.getElementById('discounted-display').textContent = formatMoney(amountAfterDiscount);
+            
+            // Breakdown values (unit price for printing: 3,000, mold fee: 30,000)
+            document.getElementById('breakdown-print').textContent = '3,000';
+            document.getElementById('breakdown-mold').textContent = '30,000';
+            
+            // Unit price calculation
+            const unitPrice = Math.round(amountAfterDiscount / qty);
+            document.getElementById('unit-price').textContent = formatMoney(unitPrice);
+
+            const revenue = amountAfterDiscount;
+            const sellWithoutMold = revenue !== null && costMold !== null && typeof costMold === 'number' ? revenue - costMold : null;
+            const grossProfit = revenue !== null && costTotal !== null ? revenue - costTotal : null;
+            const grossProfitNoMold = sellWithoutMold !== null && costPrint !== null && typeof costPrint === 'number' ? sellWithoutMold - costPrint : null;
+            const profitRate = revenue && grossProfit !== null ? Math.round((grossProfit / revenue) * 1000) / 10 : null;
+            const costRate = revenue && costTotal !== null ? Math.round((costTotal / revenue) * 1000) / 10 : null;
+
+            document.getElementById('cost-print').textContent = typeof costPrint === 'number' ? formatMoney(costPrint) : costPrint;
+            document.getElementById('cost-mold').textContent = typeof costMold === 'number' ? formatMoney(costMold) : costMold;
+            document.getElementById('cost-total').textContent = costTotal !== null ? formatMoney(costTotal) : '-';
+            document.getElementById('cost-material').textContent = typeof costPrint === 'number' ? formatMoney(costPrint) : '-';
+            document.getElementById('sell-with-mold').textContent = revenue !== null ? formatMoney(revenue) : '-';
+            document.getElementById('gross-profit').textContent = grossProfit !== null ? formatMoney(grossProfit) : '-';
+            document.getElementById('profit-rate').textContent = profitRate !== null ? profitRate + '%' : '-';
+            document.getElementById('cost-rate').textContent = costRate !== null ? costRate + '%' : '-';
+            document.getElementById('sell-without-mold').textContent = sellWithoutMold !== null ? formatMoney(sellWithoutMold) : '-';
+            document.getElementById('gross-profit-no-mold').textContent = grossProfitNoMold !== null ? formatMoney(grossProfitNoMold) : '-';
+        }
+        calculate();
+    </script>
+</body>
+</html>
