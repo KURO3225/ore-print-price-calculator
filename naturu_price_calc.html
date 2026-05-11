@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ナチュルPlus 仕入れ価格計算アプリ</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #ececec;
+            font-family: "Yu Gothic", "Hiragino Kaku Gothic Pro", Meiryo, sans-serif;
+            color: #222;
+        }
+        .wrapper {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #d4d4d4;
+            border-radius: 10px;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .card-header {
+            background: #f1f1f1;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 0 0 24px;
+            letter-spacing: 0.04em;
+        }
+
+        /* 価格表 */
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        .price-table th, .price-table td {
+            border: 1px solid #ddd;
+            padding: 7px 10px;
+            text-align: right;
+        }
+        .price-table th {
+            background: #f5f5f5;
+            text-align: center;
+            font-weight: 700;
+        }
+        .price-table td:first-child {
+            text-align: left;
+        }
+        .product-label {
+            background: #e8f4e8;
+            font-weight: 700;
+            text-align: left !important;
+            color: #2a6e2a;
+        }
+        .rate-8 { color: #1a6bbf; }
+        .rate-7 { color: #2e8b57; }
+        .rate-6 { color: #c07000; }
+        .rate-5 { color: #c03000; }
+
+        /* 発注計算 */
+        .rate-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+        .rate-badge.r8 { background: #dbeafe; color: #1a6bbf; }
+        .rate-badge.r7 { background: #dcfce7; color: #2e8b57; }
+        .rate-badge.r6 { background: #fef3c7; color: #c07000; }
+        .rate-badge.r5 { background: #fee2e2; color: #c03000; }
+        .rate-badge.none { background: #eee; color: #999; }
+
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .order-table th {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 8px 10px;
+            text-align: center;
+            font-weight: 700;
+        }
+        .order-table td {
+            border: 1px solid #ddd;
+            padding: 6px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .order-table select, .order-table input[type="number"] {
+            width: 100%;
+            padding: 5px 6px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        .order-table input[type="number"] {
+            width: 80px;
+        }
+        .order-table td.price-cell {
+            font-weight: 600;
+            min-width: 90px;
+        }
+
+        .btn-add {
+            margin-top: 10px;
+            padding: 7px 18px;
+            background: #4a7fa5;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        .btn-add:hover { background: #355f80; }
+
+        .btn-del {
+            padding: 4px 10px;
+            background: #e55;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-family: inherit;
+        }
+        .btn-del:hover { background: #c33; }
+
+        .total-row {
+            margin-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .total-item {
+            text-align: right;
+        }
+        .total-label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .total-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .total-value.highlight {
+            color: #c03000;
+            font-size: 1.6rem;
+        }
+
+        .rule-note {
+            font-size: 0.82rem;
+            color: #666;
+            margin-top: 6px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 600px) {
+            .order-table input[type="number"] { width: 60px; }
+            .total-value.highlight { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <h1>ナチュルPlus 仕入れ価格計算アプリ</h1>
+
+    <!-- 価格表 -->
+    <div class="card">
+        <div class="card-header">価格表（仕入れ卸価格一覧）</div>
+        <div class="card-body">
+            <table class="price-table">
+                <thead>
+                    <tr>
+                        <th>商品 / サイズ</th>
+                        <th>上代（定価）</th>
+                        <th class="rate-8">8掛け<br><small>定価10万以下</small></th>
+                        <th class="rate-7">7掛け<br><small>定価30万以下</small></th>
+                        <th class="rate-6">6掛け<br><small>定価50万以下</small></th>
+                        <th class="rate-5">5掛け<br><small>定価50万超</small></th>
+                    </tr>
+                </thead>
+                <tbody id="priceTableBody"></tbody>
+            </table>
+            <div class="rule-note">
+                ※ 掛け率は発注時の定価合計金額によって自動適用されます。<br>
+                　8掛け：合計10万円以下　／　7掛け：合計30万円以下　／　6掛け：合計50万円以下　／　5掛け：合計50万円超
+            </div>
+        </div>
+    </div>
+
+    <!-- 発注計算 -->
+    <div class="card">
+        <div class="card-header">発注計算</div>
+        <div class="card-body">
+            <div>
+                <span id="rateBadge" class="rate-badge none">掛け率：未入力</span>
+            </div>
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>商品</th>
+                        <th>サイズ</th>
+                        <th>数量</th>
+                        <th>上代（定価）</th>
+                        <th>仕入れ価格</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="orderBody"></tbody>
+            </table>
+            <button class="btn-add" onclick="addRow()">＋ 行を追加</button>
+
+            <div class="total-row">
+                <div class="total-item">
+                    <div class="total-label">定価合計</div>
+                    <div class="total-value" id="totalRetail">－</div>
+                </div>
+                <div class="total-item">
+                    <div class="total-label">仕入れ合計</div>
+                    <div class="total-value highlight" id="totalWholesale">－</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const PRODUCTS = {
+    "ナチュルPlusPRO": {
+        "20L":   { retail: 55000, r8: 44000, r7: 38500, r6: 33000, r5: 27500 },
+        "10L":   { retail: 29500, r8: 23600, r7: 20650, r6: 17700, r5: 14750 },
+        "500ml": { retail: 13200, r8: 10560, r7:  9240, r6:  7920, r5:  6600 },
+        "300ml": { retail:  8800, r8:  7040, r7:  6160, r6:  5280, r5:  4400 },
+        "100ml": { retail:  5500, r8:  4400, r7:  3850, r6:  3300, r5:  2750 },
+        "50ml":  { retail:  3300, r8:  2640, r7:  2310, r6:  1980, r5:  1650 },
+    },
+    "ナチュルPlusビーズ": {
+        "500ml": { retail: 11880, r8:  9504, r7:  8316, r6:  7128, r5:  5940 },
+        "300ml": { retail:  7700, r8:  6160, r7:  5390, r6:  4620, r5:  3850 },
+        "100ml": { retail:  4950, r8:  3960, r7:  3465, r6:  2970, r5:  2475 },
+        "50ml":  { retail:  2750, r8:  2200, r7:  1925, r6:  1650, r5:  1375 },
+    }
+};
+
+function getRateKey(totalRetail) {
+    if (totalRetail <= 0) return null;
+    if (totalRetail <= 100000) return 'r8';
+    if (totalRetail <= 300000) return 'r7';
+    if (totalRetail <= 500000) return 'r6';
+    return 'r5';
+}
+
+function fmt(n) {
+    return '¥' + n.toLocaleString('ja-JP');
+}
+
+// 価格表を描画
+function renderPriceTable() {
+    const tbody = document.getElementById('priceTableBody');
+    let html = '';
+    for (const [product, sizes] of Object.entries(PRODUCTS)) {
+        html += `<tr><td colspan="6" class="product-label">${product}</td></tr>`;
+        for (const [size, p] of Object.entries(sizes)) {
+            html += `<tr>
+                <td>${size}</td>
+                <td>${fmt(p.retail)}</td>
+                <td class="rate-8">${fmt(p.r8)}</td>
+                <td class="rate-7">${fmt(p.r7)}</td>
+                <td class="rate-6">${fmt(p.r6)}</td>
+                <td class="rate-5">${fmt(p.r5)}</td>
+            </tr>`;
+        }
+    }
+    tbody.innerHTML = html;
+}
+
+// 商品選択肢
+function productOptions(selected = '') {
+    return Object.keys(PRODUCTS).map(p =>
+        `<option value="${p}" ${p === selected ? 'selected' : ''}>${p}</option>`
+    ).join('');
+}
+
+// サイズ選択肢
+function sizeOptions(product, selected = '') {
+    if (!product || !PRODUCTS[product]) return '<option value="">－</option>';
+    return '<option value="">選択</option>' + Object.keys(PRODUCTS[product]).map(s =>
+        `<option value="${s}" ${s === selected ? 'selected' : ''}>${s}</option>`
+    ).join('');
+}
+
+let rowCount = 0;
+
+function addRow() {
+    rowCount++;
+    const tbody = document.getElementById('orderBody');
+    const tr = document.createElement('tr');
+    tr.id = `row-${rowCount}`;
+    tr.innerHTML = `
+        <td>${rowCount}</td>
+        <td>
+            <select onchange="onProductChange(${rowCount}, this.value)">
+                <option value="">選択</option>
+                ${productOptions()}
+            </select>
+        </td>
+        <td>
+            <select id="size-${rowCount}" onchange="recalc()">
+                <option value="">－</option>
+            </select>
+        </td>
+        <td>
+            <input type="number" id="qty-${rowCount}" min="1" value="" placeholder="0" oninput="recalc()">
+        </td>
+        <td class="price-cell" id="retail-${rowCount}">－</td>
+        <td class="price-cell" id="wholesale-${rowCount}">－</td>
+        <td><button class="btn-del" onclick="delRow(${rowCount})">削除</button></td>
+    `;
+    tbody.appendChild(tr);
+    recalc();
+}
+
+function onProductChange(id, product) {
+    const sizeSelect = document.getElementById(`size-${id}`);
+    sizeSelect.innerHTML = sizeOptions(product);
+    recalc();
+}
+
+function delRow(id) {
+    const tr = document.getElementById(`row-${id}`);
+    if (tr) tr.remove();
+    recalc();
+}
+
+function recalc() {
+    const rows = document.querySelectorAll('#orderBody tr');
+    let totalRetail = 0;
+    const rowData = [];
+
+    rows.forEach(tr => {
+        const id = tr.id.replace('row-', '');
+        const productSel = tr.querySelector('select');
+        const sizeSel = document.getElementById(`size-${id}`);
+        const qtyInput = document.getElementById(`qty-${id}`);
+        if (!productSel || !sizeSel || !qtyInput) return;
+
+        const product = productSel.value;
+        const size = sizeSel.value;
+        const qty = parseInt(qtyInput.value) || 0;
+
+        let retail = 0;
+        if (product && size && qty > 0 && PRODUCTS[product] && PRODUCTS[product][size]) {
+            retail = PRODUCTS[product][size].retail * qty;
+        }
+        totalRetail += retail;
+        rowData.push({ id, product, size, qty, retail });
+    });
+
+    const rateKey = getRateKey(totalRetail);
+
+    // バッジ更新
+    const badge = document.getElementById('rateBadge');
+    const rateLabels = { r8: '8掛け', r7: '7掛け', r6: '6掛け', r5: '5掛け' };
+    const rateClasses = { r8: 'r8', r7: 'r7', r6: 'r6', r5: 'r5' };
+    if (rateKey) {
+        badge.textContent = `適用掛け率：${rateLabels[rateKey]}`;
+        badge.className = `rate-badge ${rateClasses[rateKey]}`;
+    } else {
+        badge.textContent = '掛け率：未入力';
+        badge.className = 'rate-badge none';
+    }
+
+    // 各行の価格更新
+    let totalWholesale = 0;
+    rowData.forEach(({ id, product, size, qty, retail }) => {
+        const retailCell = document.getElementById(`retail-${id}`);
+        const wholesaleCell = document.getElementById(`wholesale-${id}`);
+        if (!retailCell || !wholesaleCell) return;
+
+        if (retail > 0) {
+            retailCell.textContent = fmt(retail);
+            const unitWholesale = PRODUCTS[product][size][rateKey];
+            const wholesale = unitWholesale * qty;
+            wholesaleCell.textContent = fmt(wholesale);
+            totalWholesale += wholesale;
+        } else {
+            retailCell.textContent = '－';
+            wholesaleCell.textContent = '－';
+        }
+    });
+
+    // 合計更新
+    document.getElementById('totalRetail').textContent = totalRetail > 0 ? fmt(totalRetail) : '－';
+    document.getElementById('totalWholesale').textContent = totalWholesale > 0 ? fmt(totalWholesale) : '－';
+}
+
+// 初期化
+renderPriceTable();
+addRow();
+addRow();
+addRow();
+addRow();
+</script>
+</body>
+</html>
